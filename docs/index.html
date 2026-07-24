@@ -3,269 +3,305 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Codemap — see the shape of your code</title>
+<title>Codemap · see the shape of your code</title>
 <meta name="description" content="Turn any repository into an explorable map. One command, one self-contained HTML file. Zero dependencies."/>
-<meta property="og:title" content="Codemap — see the shape of your code"/>
+<meta property="og:title" content="Codemap"/>
 <meta property="og:description" content="Turn any repository into an explorable map. One command in, one self-contained HTML file out."/>
 <style>
+  @font-face{font-family:"Geist";src:url("./fonts/geist-sans.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+  @font-face{font-family:"Geist Mono";src:url("./fonts/geist-mono.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+
   :root{
-    --bg:#0a0b0e; --bg2:#0f1116; --panel:#14161c; --line:#22252e;
-    --text:#eceef2; --muted:#9aa0ad; --faint:#6b7078; --accent:#7c9cff; --accent2:#5ec8a8;
-    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    --bg:#0b0c0f; --bg2:#101217; --surface:#14161c; --line:#23252e; --line2:#2d3038;
+    --text:#eef0f4; --muted:#969aa4; --faint:#63666f; --accent:#7c9cff;
+    --sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+    --r:14px; --rb:10px;
   }
-  @media(prefers-color-scheme:light){
-    :root{--bg:#fbfbfa;--bg2:#f4f4f2;--panel:#fff;--line:#e7e7e2;--text:#141416;--muted:#5b6169;--faint:#9aa0a8;--accent:#4f46e5;--accent2:#0d9488;}
+  @media (prefers-color-scheme:light){
+    :root{
+      --bg:#fcfcfb; --bg2:#f4f4f2; --surface:#ffffff; --line:#e8e8e3; --line2:#dcdcd5;
+      --text:#16181c; --muted:#5a5e67; --faint:#9a9ea7; --accent:#4a53c9;
+    }
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;letter-spacing:-.006em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
   a{color:inherit;text-decoration:none}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  ::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  h1,h2,h3{letter-spacing:-.03em;font-weight:600;margin:0}
+  .mono{font-family:var(--mono);font-feature-settings:"tnum" 1}
 
   /* nav */
-  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid transparent}
+  nav{position:sticky;top:0;z-index:30;height:66px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
   nav.scrolled{border-color:var(--line)}
-  nav .row{display:flex;align-items:center;gap:10px;height:60px}
-  .logo{display:flex;align-items:center;gap:9px;font-weight:640;letter-spacing:-.02em;font-size:16px}
-  .logo .m{width:22px;height:22px;border-radius:6px;background:var(--accent);color:#0a0b0e;display:grid;place-items:center;font-size:13px;font-weight:800}
+  nav .in{display:flex;align-items:center;gap:8px;height:66px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.02em}
+  .brand .m{width:24px;height:24px;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+  .brand .m svg{width:14px;height:14px}
   nav .sp{flex:1}
-  nav a.link{color:var(--muted);font-size:14px;font-weight:500;padding:8px 10px;border-radius:8px;transition:.15s}
-  nav a.link:hover{color:var(--text)}
-  .btn{display:inline-flex;align-items:center;gap:7px;font-weight:560;font-size:14px;padding:9px 15px;border-radius:9px;border:1px solid var(--line);color:var(--text);transition:.15s;cursor:pointer}
-  .btn:hover{border-color:var(--faint)}
-  .btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
-  .btn.primary:hover{opacity:.88}
+  nav .nl{color:var(--muted);font-size:14px;padding:8px 12px;border-radius:8px;transition:color .15s}
+  nav .nl:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;font-family:var(--sans);border-radius:var(--rb);padding:9px 16px;cursor:pointer;transition:transform .12s,opacity .15s,background .15s,border-color .15s;border:1px solid transparent;white-space:nowrap;line-height:1}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--text);color:var(--bg)}
+  .btn.primary:hover{opacity:.9}
+  .btn.ghost{background:transparent;color:var(--text);border-color:var(--line2)}
+  .btn.ghost:hover{border-color:var(--faint)}
+  .btn svg{width:15px;height:15px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 
   /* hero */
-  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;padding:72px 0 84px}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-bottom:22px}
-  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--accent2)}
-  h1{font-size:clamp(38px,5.4vw,60px);line-height:1.02;letter-spacing:-.035em;margin:0 0 20px;font-weight:680}
-  h1 .g{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lede{font-size:18px;color:var(--muted);max-width:520px;margin:0 0 30px}
-  .cmd{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-family:var(--mono);font-size:13.5px;max-width:460px;margin-bottom:22px}
-  .cmd .pr{color:var(--accent2)}
-  .cmd code{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
-  .cmd .copy{border:0;background:transparent;color:var(--faint);cursor:pointer;font-size:12px;padding:3px 6px;border-radius:6px}
-  .cmd .copy:hover{color:var(--text);background:var(--panel)}
-  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .hero{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center;min-height:calc(100svh - 66px);padding:24px 0 48px}
+  .eyebrow{display:inline-block;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:22px}
+  .eyebrow b{color:var(--text);font-weight:600}
+  h1.big{font-size:clamp(40px,6vw,66px);line-height:1.0;font-weight:600;letter-spacing:-.04em;margin-bottom:22px}
+  h1.big .d{color:var(--faint)}
+  .lede{font-size:18px;color:var(--muted);max-width:30em;margin:0 0 30px;line-height:1.5}
+  .cmd{display:inline-flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--rb);padding:11px 12px 11px 15px;font-family:var(--mono);font-size:13.5px;margin-bottom:26px;max-width:100%}
+  .cmd .pr{color:var(--accent)}
+  .cmd code{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmd button{border:0;background:var(--surface);color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12px;font-family:var(--sans);cursor:pointer;transition:.15s;flex:none}
+  .cmd button:hover{color:var(--text);border-color:var(--line2)}
+  .heroctas{display:flex;gap:12px;flex-wrap:wrap}
 
-  /* live preview panel */
-  .preview{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,var(--bg2),var(--bg));box-shadow:0 30px 80px -40px rgba(0,0,0,.7);aspect-ratio:4/3.2}
-  .preview .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--faint);font-family:var(--mono)}
-  .preview .bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
-  .preview canvas{display:block;width:100%;height:100%}
-  .preview .open{position:absolute;right:12px;bottom:12px;font-size:12.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);padding:6px 11px;border-radius:8px;backdrop-filter:blur(8px);transition:.15s}
-  .preview .open:hover{color:var(--text);border-color:var(--faint)}
+  /* product panel */
+  .panel{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0c0d11;box-shadow:0 24px 70px -34px rgba(0,0,0,.65)}
+  @media (prefers-color-scheme:light){.panel{background:#0c0d11;box-shadow:0 24px 70px -40px rgba(20,25,60,.25)}}
+  .panel .bar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid #1b1d25}
+  .panel .bar i{width:9px;height:9px;border-radius:50%;background:#2a2d37}
+  .panel .bar .t{margin-left:6px;font-family:var(--mono);font-size:11.5px;color:#61656f}
+  .panel .bar .o{margin-left:auto;font-family:var(--mono);font-size:11px;color:#7f8493;border:1px solid #23262f;border-radius:6px;padding:3px 8px;transition:.15s}
+  .panel .bar .o:hover{color:#c7cbd6;border-color:#333742}
+  .panel canvas{display:block;width:100%;aspect-ratio:16/12.5;background:#0c0d11}
 
-  /* sections */
-  section{padding:66px 0}
-  .kicker{font-size:13px;font-weight:640;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
-  h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.03em;margin:0 0 14px;font-weight:660}
-  .sub{color:var(--muted);font-size:17px;max-width:620px;margin:0 0 40px}
-  .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-  .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px}
-  .card .ic{width:34px;height:34px;border-radius:9px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:17px;margin-bottom:14px}
-  .card h3{margin:0 0 7px;font-size:16.5px;letter-spacing:-.01em}
-  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  /* generic section */
+  section{padding:96px 0}
+  .h2{font-size:clamp(27px,3.6vw,38px);letter-spacing:-.035em;margin-bottom:16px}
+  .sub{color:var(--muted);font-size:17px;max-width:34em;line-height:1.5}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+  .reveal.in{opacity:1;transform:none}
 
-  /* command showcase */
-  .show{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
-  .term{background:#0c0d11;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-family:var(--mono);font-size:13.5px}
-  @media(prefers-color-scheme:light){.term{background:#0c0d11}}
-  .term .bar{display:flex;gap:7px;padding:11px 14px;border-bottom:1px solid #1c1e26}
-  .term .bar i{width:11px;height:11px;border-radius:50%;background:#2a2d37;display:inline-block}
-  .term .body{padding:16px 18px;color:#c9cdd6;line-height:1.75}
-  .term .c1{color:#5ec8a8}.term .c2{color:#7c9cff}.term .dim{color:#6b7078}
+  /* how it works: terminal + steps */
+  .how{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center;margin-top:44px}
+  .term{background:#0c0d11;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .term .bar{display:flex;gap:8px;padding:12px 15px;border-bottom:1px solid #1b1d25}
+  .term .bar i{width:10px;height:10px;border-radius:50%;background:#2a2d37}
+  .term .body{padding:18px 20px;font-family:var(--mono);font-size:13.5px;line-height:1.85;color:#c4c8d2}
+  .term .g{color:#5ec8a8}.term .b{color:#7c9cff}.term .d{color:#61656f}.term b{color:#eef0f4;font-weight:600}
   .steps{list-style:none;margin:0;padding:0}
-  .steps li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .steps li{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
   .steps li:last-child{border:0}
-  .steps .n{width:26px;height:26px;flex:none;border-radius:8px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:640;color:var(--accent)}
-  .steps b{font-weight:600}.steps p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .steps .n{flex:none;width:27px;height:27px;border-radius:8px;border:1px solid var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:13px;color:var(--accent)}
+  .steps b{font-weight:600;font-size:15.5px}
+  .steps p{margin:3px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
 
-  .band{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
-  .band .wrap{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:26px 24px;color:var(--muted);font-size:14px}
-  .pill{border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--bg);font-size:13px}
+  /* reads band */
+  .reads{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+  .reads .in{padding:30px 0;color:var(--muted);font-size:16px;line-height:1.6}
+  .reads .k{font-family:var(--mono);color:var(--text);font-size:14.5px}
 
-  footer{padding:44px 0;color:var(--faint);font-size:13.5px}
-  footer .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  /* features bento */
+  .bento{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:44px}
+  .cell{border:1px solid var(--line);border-radius:var(--r);padding:26px;background:var(--surface);display:flex;flex-direction:column}
+  .cell.a{grid-column:1;grid-row:1 / span 2;background:var(--bg2)}
+  .cell.b{grid-column:2;grid-row:1}
+  .cell.c{grid-column:2;grid-row:2;background:var(--bg2)}
+  .cell.d{grid-column:1 / -1;grid-row:3}
+  .cell h3{font-size:18px;margin-bottom:8px}
+  .cell p{color:var(--muted);font-size:14.5px;margin:0;line-height:1.55}
+  .cell .grow{flex:1;min-height:14px}
+  .minimap{width:100%;aspect-ratio:16/9;border-radius:10px;border:1px solid var(--line);background:#0c0d11;display:block;margin-top:18px}
+  .bars{display:flex;align-items:flex-end;gap:7px;height:64px;margin-top:16px}
+  .bars span{flex:1;background:var(--line2);border-radius:3px 3px 0 0}
+  .bars span.hot{background:var(--accent)}
+
+  /* final cta */
+  .final{text-align:center;padding:110px 0}
+  .final h2{font-size:clamp(30px,4.4vw,46px);letter-spacing:-.035em;margin-bottom:20px}
+  .final .sub{margin:0 auto 30px}
+  .final .heroctas{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:34px 0;color:var(--faint);font-size:13.5px}
+  footer .in{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
   footer a{color:var(--muted)}footer a:hover{color:var(--text)}
 
-  @media(max-width:860px){
-    .hero{grid-template-columns:1fr;gap:34px;padding:44px 0 40px}
-    .show,.feat{grid-template-columns:1fr}
-    nav a.link.hideS{display:none}
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;gap:36px;min-height:0;padding:40px 0 20px}
+    .how,.bento{grid-template-columns:1fr}
+    .cell.a,.cell.b,.cell.c,.cell.d{grid-column:1;grid-row:auto}
+    nav .nl.hideS{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none}
+    .btn{transition:none}
   }
 </style>
 </head>
 <body>
-
-<nav id="nav"><div class="wrap row">
-  <a class="logo" href="#top"><span class="m">◍</span> Codemap</a>
+<span id="top"></span>
+<nav id="nav"><div class="wrap in">
+  <a class="brand" href="#top"><span class="m"><svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="7" r="2.4" fill="#0b0c0f"/><circle cx="18" cy="6" r="2" fill="#0b0c0f"/><circle cx="16" cy="18" r="2.4" fill="#0b0c0f"/><path d="M8 8l8 9M8 7l9-1" stroke="#0b0c0f" stroke-width="1.3"/></svg></span>Codemap</a>
   <span class="sp"></span>
-  <a class="link hideS" href="#how">How it works</a>
-  <a class="link" href="explore.html">Live map</a>
-  <a class="btn" href="https://github.com/zent7x/codemap" target="_blank" rel="noopener">GitHub ↗</a>
+  <a class="nl hideS" href="#how">How it works</a>
+  <a class="nl" href="explore.html">Live map</a>
+  <a class="btn ghost" href="https://github.com/zent7x/codemap" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.4-2.2-.3-4.5-1.1-4.5-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1 .8-.2 1.6-.3 2.5-.3s1.7.1 2.5.3c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.5 5 .3.3.7 1 .7 2v3c0 .3.2.6.7.5 3.9-1.4 6.8-5.2 6.8-9.7C22 6.6 17.5 2 12 2Z"/></svg>
+    GitHub</a>
 </div></nav>
 
-<div id="top" class="wrap">
-  <div class="hero">
+<div class="wrap">
+  <section class="hero">
     <div>
-      <span class="eyebrow"><span class="dot"></span> zero dependencies · one HTML file</span>
-      <h1>See the <span class="g">shape</span> of your code.</h1>
-      <p class="lede">Point Codemap at any repository and it draws the whole thing — every file a node, every import a line, the busiest files rising to the top. One command in, one map you can pan, zoom, and share.</p>
+      <div class="eyebrow"><b>Open source</b> and dependency free</div>
+      <h1 class="big">See the shape<br/><span class="d">of your code.</span></h1>
+      <p class="lede">Point it at any repository and get an interactive map of every file and import. One command, one HTML file.</p>
       <div class="cmd">
         <span class="pr">$</span><code id="cmd">node codemap.js . -o map.html --open</code>
-        <button class="copy" id="copy">Copy</button>
+        <button id="copy">Copy</button>
       </div>
-      <div class="cta">
-        <a class="btn primary" href="explore.html">Explore a live map →</a>
-        <a class="btn" href="https://github.com/zent7x/codemap" target="_blank" rel="noopener">★ Star on GitHub</a>
+      <div class="heroctas">
+        <a class="btn primary" href="explore.html">Explore the live map</a>
+        <a class="btn ghost" href="https://github.com/zent7x/codemap" target="_blank" rel="noopener">Read the source</a>
       </div>
     </div>
-    <div class="preview">
-      <div class="bar"><i></i><i></i><i></i> &nbsp;codemap · your-repo</div>
-      <canvas id="demo"></canvas>
-      <a class="open" href="explore.html">open full map ↗</a>
+    <div class="panel">
+      <div class="bar"><i></i><i></i><i></i><span class="t">codemap · your-repo</span><a class="o" href="explore.html">open ↗</a></div>
+      <canvas id="hero"></canvas>
     </div>
-  </div>
+  </section>
 </div>
 
-<section class="wrap">
-  <div class="kicker">Why</div>
-  <h2>Every codebase has a shape. You just can't see it.</h2>
-  <p class="sub">New engineers spend weeks building a mental map that already exists — it's just invisible. Codemap makes it visible in one command: what depends on what, where the gravity is, and which corners are dead weight.</p>
-  <div class="feat">
-    <div class="card">
-      <div class="ic">🕸️</div>
-      <h3>The real import graph</h3>
-      <p>Parses imports across JavaScript, TypeScript, JSX/TSX, Vue, Svelte, Python and CSS, and resolves them to actual files — not guesses.</p>
-    </div>
-    <div class="card">
-      <div class="ic">🔥</div>
-      <h3>Hotspots that jump out</h3>
-      <p>Files are weighed by lines of code and git churn, so the code that changes constantly — the risky, load-bearing stuff — is impossible to miss.</p>
-    </div>
-    <div class="card">
-      <div class="ic">📦</div>
-      <h3>One file, fully offline</h3>
-      <p>The output is a single self-contained HTML file. No server, no build, no tracking. A test fails the build if the viewer ever phones home.</p>
-    </div>
-  </div>
-</section>
-
-<section id="how" class="wrap">
-  <div class="kicker">How it works</div>
-  <div class="show">
-    <div class="term">
-      <div class="bar"><i></i><i></i><i></i></div>
-      <div class="body">
-<span class="dim">$</span> <span class="c1">node</span> codemap.js ~/work/app <span class="c2">--open</span><br/>
-Codemap: <b>428 files</b>, 1,904 links, 61k lines<br/>
-<span class="dim">→ /work/app/codemap.html</span><br/><br/>
-<span class="dim"># open it. drag. zoom. click a file</span><br/>
-<span class="dim"># to trace everything it imports.</span>
+<section id="how">
+  <div class="wrap">
+    <h2 class="h2 reveal">One command. A map you can read.</h2>
+    <p class="sub reveal">It scans the repo, resolves the imports, weighs each file, and writes a single HTML file you open, pan, and share.</p>
+    <div class="how">
+      <div class="term reveal">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="body">
+<span class="d">$</span> <span class="g">node</span> codemap.js ~/work/your-app <span class="b">--open</span><br/>
+Codemap: <b>312 files</b>, 1.2k links, 48k lines<br/>
+<span class="d">→ ~/work/your-app/codemap.html</span><br/><br/>
+<span class="d"># open it, drag to pan, scroll to zoom,</span><br/>
+<span class="d"># click a file to trace what it imports.</span>
+        </div>
       </div>
+      <ol class="steps reveal">
+        <li><span class="n">1</span><div><b>Scan and parse</b><p>Walks the tree, skips node_modules and build output, reads every import statement.</p></div></li>
+        <li><span class="n">2</span><div><b>Resolve and weigh</b><p>Maps relative imports to real files, counts lines, and pulls git churn so hot files stand out.</p></div></li>
+        <li><span class="n">3</span><div><b>Lay out deterministically</b><p>A seeded force simulation runs in the CLI, so the same repo always draws the same map.</p></div></li>
+        <li><span class="n">4</span><div><b>Emit one HTML file</b><p>Graph data is inlined into a canvas viewer with pan, zoom, search, hotspot mode, and a minimap.</p></div></li>
+      </ol>
     </div>
-    <ol class="steps">
-      <li><span class="n">1</span><div><b>Scan &amp; parse</b><p>Walks the repo, skips <span style="font-family:var(--mono)">node_modules</span> and friends, and extracts every import statement.</p></div></li>
-      <li><span class="n">2</span><div><b>Weigh &amp; resolve</b><p>Resolves relative imports to real files, counts lines, and pulls git churn so hot files stand out.</p></div></li>
-      <li><span class="n">3</span><div><b>Lay out — deterministically</b><p>A seeded force simulation runs in the CLI, so the same repo always yields the same map. No jitter between runs.</p></div></li>
-      <li><span class="n">4</span><div><b>Emit one HTML file</b><p>Graph data is inlined into a canvas viewer with pan, zoom, search, hotspot mode and a minimap.</p></div></li>
-    </ol>
   </div>
 </section>
 
-<div class="band"><div class="wrap">
-  <span class="pill">JavaScript · TypeScript</span>
-  <span class="pill">JSX / TSX</span>
-  <span class="pill">Vue · Svelte</span>
-  <span class="pill">Python</span>
-  <span class="pill">CSS / SCSS</span>
-  <span class="pill">+ git churn</span>
+<div class="reads"><div class="wrap in reveal">
+  Resolves imports across <span class="k">TypeScript</span>, <span class="k">JavaScript</span>, <span class="k">JSX</span>, <span class="k">Vue</span>, <span class="k">Svelte</span>, <span class="k">Python</span>, and <span class="k">CSS</span>, and weighs every file by git churn.
 </div></div>
 
-<section class="wrap" style="text-align:center">
-  <h2>Map your repo in the next ten seconds.</h2>
-  <p class="sub" style="margin:0 auto 28px">No install. Node 16+ and a single file. Clone it, or copy <span style="font-family:var(--mono);font-size:14px">codemap.js</span> straight in.</p>
-  <div class="cta" style="justify-content:center">
-    <a class="btn primary" href="explore.html">Explore a live map →</a>
-    <a class="btn" href="https://github.com/zent7x/codemap" target="_blank" rel="noopener">Get it on GitHub ↗</a>
+<section>
+  <div class="wrap">
+    <h2 class="h2 reveal">Built to be read, and to stay honest.</h2>
+    <div class="bento">
+      <div class="cell a reveal">
+        <h3>The import graph, resolved</h3>
+        <p>Every file is a node, every import a line. Relative paths resolve to real files, so the structure you see is the structure that ships, not a guess.</p>
+        <canvas id="mini" class="minimap"></canvas>
+      </div>
+      <div class="cell b reveal">
+        <h3>Hotspot mode</h3>
+        <p>Resize files by git churn instead of lines. The code that changes most floats to the top.</p>
+        <div class="bars" aria-hidden="true"><span style="height:34%"></span><span style="height:58%"></span><span class="hot" style="height:100%"></span><span style="height:46%"></span><span style="height:72%"></span><span style="height:28%"></span><span style="height:52%"></span></div>
+      </div>
+      <div class="cell c reveal">
+        <h3>Offline by design</h3>
+        <p>The output loads nothing from the network. A test fails the build if the viewer ever tries to.</p>
+      </div>
+      <div class="cell d reveal">
+        <h3>Deterministic layout</h3>
+        <p>A fixed seed drives the force simulation, so committing a map produces clean diffs and no jitter between runs. Large repos keep the heaviest files and report exactly how many were set aside.</p>
+      </div>
+    </div>
   </div>
 </section>
 
-<footer class="wrap"><div class="row">
-  <a class="logo" href="#top"><span class="m">◍</span> Codemap</a>
+<section class="final">
+  <div class="wrap">
+    <h2 class="reveal">Map your repo in the next ten seconds.</h2>
+    <p class="sub reveal">Node 16 and one file. Clone it, or drop codemap.js straight into any project.</p>
+    <div class="heroctas reveal">
+      <a class="btn primary" href="explore.html">Explore the live map</a>
+      <a class="btn ghost" href="https://github.com/zent7x/codemap" target="_blank" rel="noopener">Read the source</a>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap in">
+  <a class="brand" href="#top"><span class="m"><svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="7" r="2.4" fill="#0b0c0f"/><circle cx="18" cy="6" r="2" fill="#0b0c0f"/><circle cx="16" cy="18" r="2.4" fill="#0b0c0f"/><path d="M8 8l8 9M8 7l9-1" stroke="#0b0c0f" stroke-width="1.3"/></svg></span>Codemap</a>
   <span style="flex:1"></span>
   <a href="explore.html">Live map</a>
   <a href="https://github.com/zent7x/codemap" target="_blank" rel="noopener">GitHub</a>
-  <span>MIT © 2026 <a href="https://github.com/zent7x" target="_blank" rel="noopener">zent7x</a></span>
+  <span>MIT · 2026 <a href="https://github.com/zent7x" target="_blank" rel="noopener">zent7x</a></span>
 </div></footer>
 
 <script>
-/* nav shadow on scroll */
-const nav=document.getElementById("nav");
-addEventListener("scroll",()=>nav.classList.toggle("scrolled",scrollY>8),{passive:true});
-/* copy command */
-document.getElementById("copy").addEventListener("click",async()=>{
-  try{await navigator.clipboard.writeText(document.getElementById("cmd").textContent);const b=document.getElementById("copy");b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}catch(e){}
+"use strict";
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* copy the install command */
+document.getElementById("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent);
+    const b = document.getElementById("copy"); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400);
+  } catch (e) {}
 });
 
-/* ---- live hero graph: a gently-breathing force sim (self-contained) ---- */
-(function(){
-  const cv=document.getElementById("demo"), ctx=cv.getContext("2d");
-  const PAL=["#7c9cff","#5ec8a8","#f2a15d","#e56b9f","#b98be6","#59b0e6"];
-  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let W=0,H=0,DPR=Math.min(2,devicePixelRatio||1);
-  const CLUSTERS=6, PER=8, nodes=[], edges=[];
-  // deterministic-ish PRNG so it looks intentional each load
-  let seed=20260724; const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
-  for(let c=0;c<CLUSTERS;c++){
-    for(let i=0;i<PER;i++){
-      nodes.push({c,x:rnd()*2-1,y:rnd()*2-1,vx:0,vy:0,r:3+rnd()*(i===0?9:5)});
-    }
-  }
-  // edges: intra-cluster ring + a couple bridges
-  for(let c=0;c<CLUSTERS;c++){
-    const base=c*PER;
-    for(let i=0;i<PER;i++) edges.push([base+i, base+(i+1)%PER]);
-    for(let i=2;i<PER;i++) if(rnd()<.4) edges.push([base, base+i]);
-  }
-  for(let c=0;c<CLUSTERS;c++) edges.push([c*PER, ((c+1)%CLUSTERS)*PER]);
-  let mx=0,my=0; // mouse parallax
-  addEventListener("mousemove",e=>{const r=cv.getBoundingClientRect();mx=((e.clientX-r.left)/r.width-.5)*2;my=((e.clientY-r.top)/r.height-.5)*2;});
-  function centers(){const cs=[];const R=Math.min(W,H)*0.30;for(let c=0;c<CLUSTERS;c++){const a=c/CLUSTERS*Math.PI*2 - Math.PI/2;cs.push([W/2+Math.cos(a)*R, H/2+Math.sin(a)*R]);}return cs;}
-  let CS=[];
-  function resize(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);CS=centers();if(!started){ // seed positions near cluster centers
-    nodes.forEach(n=>{n.x=CS[n.c][0]+(rnd()*2-1)*40;n.y=CS[n.c][1]+(rnd()*2-1)*40;});started=true;}}
-  let started=false;
+/* nav border + scroll reveal, both via IntersectionObserver (no scroll listeners) */
+const nav = document.getElementById("nav");
+new IntersectionObserver(([e]) => nav.classList.toggle("scrolled", !e.isIntersecting), { rootMargin: "-1px 0px 0px 0px", threshold: 1 }).observe(document.getElementById("top"));
+const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.18 });
+document.querySelectorAll(".reveal").forEach(n => io.observe(n));
+
+/* ---- product graph: a real codemap that settles into place, then rests ---- */
+const PAL = ["#7c9cff","#5ec8a8","#f2a15d","#e56b9f","#b98be6","#59b0e6"];
+function makeGraph(canvas, opts){
+  const ctx = canvas.getContext("2d"); const DPR = Math.min(2, devicePixelRatio || 1);
+  const labels = opts.labels || [];
+  let seed = opts.seed || 7; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  const C = opts.clusters, PER = opts.per, nodes = [], edges = [];
+  for (let c = 0; c < C; c++) for (let i = 0; i < PER; i++)
+    nodes.push({ c, x: rnd()*2-1, y: rnd()*2-1, vx:0, vy:0, r: 3 + rnd()*(i===0?8:4.5), label: (i===0 && labels[c]) ? labels[c] : "" });
+  for (let c = 0; c < C; c++){ const b = c*PER; for (let i=0;i<PER;i++) edges.push([b+i, b+(i+1)%PER]); for (let i=2;i<PER;i++) if (rnd()<.4) edges.push([b, b+i]); }
+  for (let c = 0; c < C; c++) edges.push([c*PER, ((c+1)%C)*PER]);
+  let W=0, H=0, CS=[];
+  function centers(){ const cs=[]; const R=Math.min(W,H)*0.30; for (let c=0;c<C;c++){ const a=c/C*6.2832 - 1.57; cs.push([W/2+Math.cos(a)*R, H/2+Math.sin(a)*R]); } return cs; }
+  function place(){ CS=centers(); nodes.forEach(n=>{ n.x=CS[n.c][0]+(rnd()*2-1)*46; n.y=CS[n.c][1]+(rnd()*2-1)*46; }); }
   function step(){
-    // repulsion
-    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
-      const a=nodes[i],b=nodes[j];let dx=a.x-b.x,dy=a.y-b.y;let d2=dx*dx+dy*dy;if(d2<1)d2=1;const f=520/d2;const d=Math.sqrt(d2);a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f;
-    }
-    // springs
-    for(const [i,j] of edges){const a=nodes[i],b=nodes[j];let dx=b.x-a.x,dy=b.y-a.y;let d=Math.hypot(dx,dy)||1;const f=(d-46)*0.008;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f;}
-    // cluster gravity + integrate
-    for(const n of nodes){const c=CS[n.c];n.vx+=(c[0]-n.x)*0.004;n.vy+=(c[1]-n.y)*0.004;n.vx*=0.86;n.vy*=0.86;n.x+=n.vx;n.y+=n.vy;}
+    for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++){ const a=nodes[i],b=nodes[j]; let dx=a.x-b.x,dy=a.y-b.y; let d2=dx*dx+dy*dy||1; const f=560/d2,d=Math.sqrt(d2); a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f; }
+    for (const [i,j] of edges){ const a=nodes[i],b=nodes[j]; let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1; const f=(d-48)*0.009; a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f; }
+    for (const n of nodes){ const c=CS[n.c]; n.vx+=(c[0]-n.x)*0.005; n.vy+=(c[1]-n.y)*0.005; n.vx*=0.84; n.vy*=0.84; n.x+=n.vx; n.y+=n.vy; }
   }
   function draw(){
-    ctx.clearRect(0,0,W,H);
-    const px=mx*10, py=my*10;
-    ctx.lineWidth=1;
-    for(const [i,j] of edges){const a=nodes[i],b=nodes[j];ctx.strokeStyle="rgba(150,155,170,0.16)";ctx.beginPath();ctx.moveTo(a.x+px,a.y+py);ctx.lineTo(b.x+px,b.y+py);ctx.stroke();}
-    for(const n of nodes){ctx.fillStyle=PAL[n.c%PAL.length];ctx.globalAlpha=.92;ctx.beginPath();ctx.arc(n.x+px,n.y+py,n.r,0,7);ctx.fill();}
+    ctx.clearRect(0,0,W,H); ctx.lineWidth=1;
+    for (const [i,j] of edges){ const a=nodes[i],b=nodes[j]; ctx.strokeStyle="rgba(150,156,172,.15)"; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    for (const n of nodes){ ctx.fillStyle=PAL[n.c%PAL.length]; ctx.globalAlpha=.95; ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,6.2832); ctx.fill(); }
     ctx.globalAlpha=1;
+    if (opts.showLabels){ ctx.font="600 11px "+getComputedStyle(document.body).getPropertyValue('--mono'); ctx.fillStyle="rgba(230,233,240,.82)"; ctx.textAlign="center";
+      for (const n of nodes) if (n.label) ctx.fillText(n.label, n.x, n.y - n.r - 5); }
   }
-  function loop(){step();draw();raf=requestAnimationFrame(loop);}
-  let raf=null;
-  function start(){resize();if(reduce){for(let i=0;i<220;i++)step();draw();}else{cancelAnimationFrame(raf);loop();}}
-  addEventListener("resize",()=>{const was=started;resize();if(reduce)draw();});
-  // pause when tab hidden (battery-friendly)
-  document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(raf);}else if(!reduce){loop();}});
-  start();
-})();
+  let introPlayed = false;
+  function resize(){ const r=canvas.getBoundingClientRect(); W=r.width; H=r.height; canvas.width=W*DPR; canvas.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); place();
+    if (!(opts.animate && !reduce && !introPlayed)){ for (let k=0;k<220;k++) step(); } draw(); }
+  resize();
+  if (opts.animate && !reduce){ let f=0; (function loop(){ step(); draw(); if (++f < 150) requestAnimationFrame(loop); else { introPlayed=true; draw(); } })(); }
+  else introPlayed = true;
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt=setTimeout(resize, 160); });
+}
+makeGraph(document.getElementById("hero"), { clusters:6, per:6, seed:41, animate:true, showLabels:true, labels:["index.ts","App.tsx","api/","store/","utils/","router.ts"] });
+makeGraph(document.getElementById("mini"), { clusters:5, per:5, seed:19, animate:false, showLabels:false });
 </script>
 </body>
 </html>
