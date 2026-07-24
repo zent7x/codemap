@@ -1,0 +1,34 @@
+{
+  "name": "codemap-cli",
+  "version": "0.1.0",
+  "description": "Turn any repository into an explorable map — one self-contained HTML file. Zero dependencies.",
+  "type": "commonjs",
+  "bin": {
+    "codemap": "codemap.js"
+  },
+  "scripts": {
+    "test": "node test.js",
+    "demo": "node codemap.js sample-project -o docs/index.html"
+  },
+  "keywords": [
+    "visualization",
+    "codebase",
+    "dependency-graph",
+    "developer-tools",
+    "code-map",
+    "architecture",
+    "import-graph",
+    "zero-dependency"
+  ],
+  "author": "Adeeb Bashir (zent7x)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zent7x/codemap"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

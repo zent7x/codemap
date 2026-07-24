@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+*.log
+# generated maps (the default output name) — keep docs/index.html which is the demo
+/codemap.html
+*.local.html
