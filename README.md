@@ -1,10 +1,15 @@
 # Codemap
 
+[![CI](https://github.com/zent7x/codemap/actions/workflows/test.yml/badge.svg)](https://github.com/zent7x/codemap/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
+[![live demo](https://img.shields.io/badge/demo-live-7c9cff.svg)](https://zent7x.github.io/codemap/)
+
 **Turn any repository into a map you can explore.** Point Codemap at a codebase and it produces a single self-contained HTML file — a pan/zoom/searchable atlas where every file is a star, every import is a line between them, size is lines of code, and (if it's a git repo) the busiest, most-churned files rise to the surface.
 
 No dependencies. No install. No account. One command in, one HTML file out — open it, or send it to a teammate who's never cloned the repo.
 
-**▸ [Explore a live map](https://zent7x.github.io/codemap/)** — a real Codemap of the bundled sample project. Drag to pan, scroll to zoom, click a file to trace its imports.
+**▸ [See the website](https://zent7x.github.io/codemap/)** · **[open the interactive map](https://zent7x.github.io/codemap/explore.html)** — a real Codemap of the bundled sample project. Drag to pan, scroll to zoom, click a file to trace its imports.
 
 ```
               ● src/index.js
@@ -39,7 +44,8 @@ That's it. The output is a normal HTML file — double-click it, host it, attach
 - **Builds the real import graph.** Parses `import` / `require` / dynamic `import()` / `export … from` (JavaScript, TypeScript, JSX/TSX, Vue, Svelte), `import` / `from … import` (Python), and `@import` (CSS/SCSS), then resolves relative specifiers to actual files — with extension and `index`/`__init__` resolution. External packages become a per-file "ext deps" count, not noise on the graph.
 - **Weighs every file.** Node size scales with lines of code; hover to see language, LOC, link count, external deps, and — in a git repo — how many commits have touched it (churn), so the files that change constantly are easy to spot.
 - **Lays it out deterministically.** A seeded force-directed layout runs in the CLI, so the same repo always produces the same map (clean diffs, no jitter between runs). The browser just renders it — fast, even for large graphs.
-- **Ships a real viewer.** Canvas-rendered, 60fps pan/zoom, live file search, click-to-isolate a file and its neighbors, color by directory or language, and a clickable legend to mute whole areas. Light and dark. Works on a phone.
+- **Ships a real viewer.** Canvas-rendered, 60fps pan/zoom, live file search, click-to-isolate a file and its neighbors, color by directory or language, a clickable legend to mute whole areas, a **minimap**, an animated intro, and keyboard shortcuts (`/` search · `f` fit · `h` hotspot · `esc` clear). Light and dark. Works on a phone.
+- **Hotspot mode.** Flip one toggle and files resize by git churn instead of lines of code, so the code that changes most — the real risk surface — floats to the top.
 - **Stays offline.** The emitted HTML loads nothing from the network — the graph data is inlined. A test in this repo fails the build if the viewer ever gains a `<script src>`, external stylesheet, or `fetch()`.
 
 ## Supported languages
@@ -62,8 +68,8 @@ npm run demo      # regenerate docs/index.html (the live demo)
 ## Roadmap
 
 - [ ] Cross-file resolution for Go / Rust / Ruby / Java
+- [x] "Hotspot" mode — size by churn instead of LOC — **shipped**
 - [ ] Cluster/collapse by directory for very large repos
-- [ ] "Hotspot" mode — size by churn instead of LOC
 - [ ] Export the graph as JSON / DOT for other tools
 - [ ] Diff two commits and animate what moved
 
