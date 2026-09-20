@@ -76,3 +76,7 @@ npm run demo      # regenerate docs/index.html (the live demo)
 ## License
 
 MIT © 2026 Adeeb Bashir ([zent7x](https://github.com/zent7x))
+
+---
+
+Built by Adeeb Bashir (zentex) · [zent7x.com](https://zent7x.com)
